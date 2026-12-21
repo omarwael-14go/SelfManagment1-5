@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بنك أسئلة إدارة الذات | جامعة الإسكندرية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Header / Navbar -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="#home" class="brand" id="nav-brand">
+        <span class="brand-icon">🎯</span>
+        <div class="brand-text">
+          <span class="brand-title">إدارة الذات</span>
+          <span class="brand-sub">المقرر المعدل 2026</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="التنقل الرئيسي">
+        <button type="button" class="nav-btn active" data-view="home">الرئيسية</button>
+        <button type="button" class="nav-btn" data-view="practice">تدريب الفصول</button>
+        <button type="button" class="nav-btn" data-view="exam-setup">امتحان شامل</button>
+        <button type="button" class="nav-btn" data-view="mistakes">
+          مراجعة الأخطاء
+          <span class="badge-count" id="mistakes-badge">0</span>
+        </button>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="theme-toggle" id="theme-toggle" title="تبديل المظهر (فاتح / داكن)" aria-label="تبديل المظهر">
+          <span class="theme-icon" id="theme-icon">🌙</span>
+          <span class="theme-label" id="theme-label">الوضع الداكن</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container main-content">
+    <!-- 1. Home View -->
+    <section id="view-home" class="view active">
+      <div class="hero-card">
+        <div class="hero-badge">المقرر المعدل • الفصول 1 إلى 4 + أول 5 صفحات من الفصل 5</div>
+        <h1>بنك أسئلة مادة إدارة الذات</h1>
+        <p class="hero-desc">
+          تدرّب على أسئلة كل فصل على حدة أو أنشئ امتحاناً شاملاً مخصصاً بتوزيع متساوٍ للأسئلة بين الفصول التي تختارها، مع تصحيح فوري وتفسير مختصر لكل إجابة.
+        </p>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary" id="btn-start-practice">ابدأ تدريب الفصول</button>
+          <button type="button" class="btn btn-secondary" id="btn-start-exam">إنشاء امتحان شامل</button>
+        </div>
+        <div class="hero-stats" id="home-stats">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <div class="section-header">
+        <h2>الفصول المقررة</h2>
+        <p>تم استبعاد الفصل السادس بالكامل، والاقتصار على أول 5 صفحات من الفصل الخامس (مفهوم المشكلة، قصور الأداء، مخطط عظم السمكة، ولماذا الخمسة).</p>
+      </div>
+
+      <div class="chapters-grid" id="home-chapters-grid">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- 2. Chapter Practice View -->
+    <section id="view-practice" class="view">
+      <div class="practice-header">
+        <div>
+          <h2 id="practice-title">تدريب الفصول</h2>
+          <p id="practice-subtitle" class="muted-text">اختر فصلاً للبدء في الحل مع التصحيح الفوري</p>
+        </div>
+        <div class="practice-chapter-pills" id="practice-chapter-pills">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <div class="quiz-toolbar">
+        <div class="filter-tabs" id="practice-type-tabs">
+          <button type="button" class="tab-btn active" data-type="all">الكل</button>
+          <button type="button" class="tab-btn" data-type="mcq">اختيار من متعدد</button>
+          <button type="button" class="tab-btn" data-type="tf">صح وخطأ</button>
+        </div>
+
+        <div class="search-box">
+          <input type="text" id="practice-search" placeholder="ابحث في أسئلة الفصل..." />
+        </div>
+
+        <div class="practice-progress-info" id="practice-progress-info">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <div class="questions-list" id="practice-questions-list">
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="pagination" id="practice-pagination">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- 3. Comprehensive Exam Setup View -->
+    <section id="view-exam-setup" class="view">
+      <div class="setup-card">
+        <h2>إعداد الامتحان الشامل</h2>
+        <p class="muted-text">اختر الفصول التي تريد الامتحان فيها، وسيتم سحب الأسئلة بالتساوي من الفصول المختارة.</p>
+
+        <div class="setup-section">
+          <div class="setup-section-header">
+            <h3>1. اختر الفصول</h3>
+            <div class="setup-quick-actions">
+              <button type="button" class="btn-link" id="btn-select-all-ch">تحديد الكل</button>
+              <button type="button" class="btn-link" id="btn-clear-all-ch">إلغاء التحديد</button>
+            </div>
+          </div>
+          <div class="exam-chapters-grid" id="exam-chapters-grid">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div class="setup-section">
+          <h3>2. عدد الأسئلة</h3>
+          <div class="question-count-control">
+            <input type="range" id="exam-count-range" min="5" max="100" step="5" value="20" />
+            <div class="count-input-wrap">
+              <input type="number" id="exam-count-number" min="1" max="300" value="20" />
+              <span>سؤال</span>
+            </div>
+          </div>
+          <div class="distribution-preview" id="exam-distribution-preview">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div class="setup-section setup-options-row">
+          <div class="setup-option-box">
+            <h3>3. نظام التصحيح</h3>
+            <label class="radio-card">
+              <input type="radio" name="exam-mode" value="immediate" checked />
+              <div>
+                <strong>تصحيح فوري</strong>
+                <span>يظهر اللون الأخضر/الأحمر والتفسير فور اختيار الإجابة</span>
+              </div>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="exam-mode" value="deferred" />
+              <div>
+                <strong>امتحان حقيقي (تصحيح في النهاية)</strong>
+                <span>تُعرض النتيجة والتفسيرات بعد تسليم الامتحان</span>
+              </div>
+            </label>
+          </div>
+
+          <div class="setup-option-box">
+            <h3>4. المؤقت الزمني (اختياري)</h3>
+            <label class="checkbox-toggle">
+              <input type="checkbox" id="exam-timer-enabled" />
+              <span>تفعيل مؤقت تنازلي للامتحان</span>
+            </label>
+            <div class="timer-minutes-wrap" id="timer-minutes-wrap" style="display: none;">
+              <label for="exam-timer-minutes">المدة بالدقائق:</label>
+              <input type="number" id="exam-timer-minutes" min="1" max="180" value="20" />
+            </div>
+          </div>
+        </div>
+
+        <div class="setup-footer">
+          <button type="button" class="btn btn-primary btn-lg" id="btn-launch-exam">بدء الامتحان الآن</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Active Exam View -->
+    <section id="view-exam-active" class="view">
+      <div class="exam-sticky-bar">
+        <div class="exam-bar-info">
+          <span id="exam-progress-text">تمت الإجابة على 0 من 20</span>
+          <span id="exam-timer-display" class="timer-pill" style="display: none;">⏱ 20:00</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="exam-progress-fill" style="width: 0%"></div>
+        </div>
+        <div class="exam-bar-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-finish-exam">تسليم الامتحان</button>
+          <button type="button" class="btn-link danger" id="btn-quit-exam">إنهاء</button>
+        </div>
+      </div>
+
+      <div class="questions-list" id="exam-questions-list">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- 5. Exam Results View -->
+    <section id="view-exam-results" class="view">
+      <div class="results-card">
+        <div class="score-circle" id="results-score-circle">
+          <span class="score-percent" id="results-percent">0%</span>
+          <span class="score-fraction" id="results-fraction">0 / 0</span>
+        </div>
+        <h2 id="results-heading">نتيجة الامتحان</h2>
+        <p id="results-message" class="muted-text"></p>
+
+        <div class="results-breakdown" id="results-breakdown">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="results-actions">
+          <button type="button" class="btn btn-primary" id="btn-retry-exam">امتحان جديد</button>
+          <button type="button" class="btn btn-secondary" id="btn-results-home">العودة للرئيسية</button>
+        </div>
+      </div>
+
+      <div class="section-header" style="margin-top: 2rem;">
+        <h3>مراجعة إجابات الامتحان</h3>
+      </div>
+      <div class="questions-list" id="results-review-list">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- 6. Mistakes Review View -->
+    <section id="view-mistakes" class="view">
+      <div class="practice-header">
+        <div>
+          <h2>مراجعة الأخطاء المحفوظة</h2>
+          <p class="muted-text">الأسئلة التي أخطأت فيها أثناء التدريب أو الامتحانات لمراجعتها وإتقانها.</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-clear-mistakes">مسح سجل الأخطاء</button>
+      </div>
+      <div class="questions-list" id="mistakes-questions-list">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>بنك أسئلة مادة إدارة الذات • المقرر المعدل (الفصول 1-4 + أول 5 صفحات من الفصل 5)</p>
+      <p class="developer-credit" dir="ltr">Developed by Abdelrahman Saqr</p>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script src="data/chapters-meta.js"></script>
+  <script src="data/ch1.js"></script>
+  <script src="data/ch2.js"></script>
+  <script src="data/ch3.js"></script>
+  <script src="data/ch4.js"></script>
+  <script src="data/ch5.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
