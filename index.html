@@ -22,17 +22,17 @@
       </a>
 
       <nav class="nav-links" aria-label="التنقل الرئيسي">
-        <button type="button" class="nav-btn active" data-view="home">الرئيسية</button>
-        <button type="button" class="nav-btn" data-view="practice">تدريب الفصول</button>
-        <button type="button" class="nav-btn" data-view="exam-setup">امتحان شامل</button>
-        <button type="button" class="nav-btn" data-view="mistakes">
+        <button class="nav-btn active" data-view="home">الرئيسية</button>
+        <button class="nav-btn" data-view="practice">تدريب الفصول</button>
+        <button class="nav-btn" data-view="exam-setup">امتحان شامل</button>
+        <button class="nav-btn" data-view="mistakes">
           مراجعة الأخطاء
           <span class="badge-count" id="mistakes-badge">0</span>
         </button>
       </nav>
 
       <div class="nav-actions">
-        <button type="button" class="theme-toggle" id="theme-toggle" title="تبديل المظهر (فاتح / داكن)" aria-label="تبديل المظهر">
+        <button class="theme-toggle" id="theme-toggle" title="تبديل المظهر (فاتح / داكن)" aria-label="تبديل المظهر">
           <span class="theme-icon" id="theme-icon">🌙</span>
           <span class="theme-label" id="theme-label">الوضع الداكن</span>
         </button>
@@ -51,8 +51,8 @@
           تدرّب على أسئلة كل فصل على حدة أو أنشئ امتحاناً شاملاً مخصصاً بتوزيع متساوٍ للأسئلة بين الفصول التي تختارها، مع تصحيح فوري وتفسير مختصر لكل إجابة.
         </p>
         <div class="hero-actions">
-          <button type="button" class="btn btn-primary" id="btn-start-practice">ابدأ تدريب الفصول</button>
-          <button type="button" class="btn btn-secondary" id="btn-start-exam">إنشاء امتحان شامل</button>
+          <button class="btn btn-primary" id="btn-start-practice">ابدأ تدريب الفصول</button>
+          <button class="btn btn-secondary" id="btn-start-exam">إنشاء امتحان شامل</button>
         </div>
         <div class="hero-stats" id="home-stats">
           <!-- Populated by JS -->
@@ -83,9 +83,9 @@
 
       <div class="quiz-toolbar">
         <div class="filter-tabs" id="practice-type-tabs">
-          <button type="button" class="tab-btn active" data-type="all">الكل</button>
-          <button type="button" class="tab-btn" data-type="mcq">اختيار من متعدد</button>
-          <button type="button" class="tab-btn" data-type="tf">صح وخطأ</button>
+          <button class="tab-btn active" data-type="all">الكل</button>
+          <button class="tab-btn" data-type="mcq">اختيار من متعدد</button>
+          <button class="tab-btn" data-type="tf">صح وخطأ</button>
         </div>
 
         <div class="search-box">
@@ -95,6 +95,7 @@
         <div class="practice-progress-info" id="practice-progress-info">
           <!-- Populated by JS -->
         </div>
+        <button class="btn btn-secondary btn-sm" id="btn-reset-chapter" title="مسح إجابات هذا الفصل والبدء من جديد">🔄 إعادة أسئلة الفصل</button>
       </div>
 
       <div class="questions-list" id="practice-questions-list">
@@ -116,8 +117,8 @@
           <div class="setup-section-header">
             <h3>1. اختر الفصول</h3>
             <div class="setup-quick-actions">
-              <button type="button" class="btn-link" id="btn-select-all-ch">تحديد الكل</button>
-              <button type="button" class="btn-link" id="btn-clear-all-ch">إلغاء التحديد</button>
+              <button class="btn-link" id="btn-select-all-ch">تحديد الكل</button>
+              <button class="btn-link" id="btn-clear-all-ch">إلغاء التحديد</button>
             </div>
           </div>
           <div class="exam-chapters-grid" id="exam-chapters-grid">
@@ -172,7 +173,7 @@
         </div>
 
         <div class="setup-footer">
-          <button type="button" class="btn btn-primary btn-lg" id="btn-launch-exam">بدء الامتحان الآن</button>
+          <button class="btn btn-primary btn-lg" id="btn-launch-exam">بدء الامتحان الآن</button>
         </div>
       </div>
     </section>
@@ -188,8 +189,8 @@
           <div class="progress-fill" id="exam-progress-fill" style="width: 0%"></div>
         </div>
         <div class="exam-bar-actions">
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-finish-exam">تسليم الامتحان</button>
-          <button type="button" class="btn-link danger" id="btn-quit-exam">إنهاء</button>
+          <button class="btn btn-secondary btn-sm" id="btn-finish-exam">تسليم الامتحان</button>
+          <button class="btn-link danger" id="btn-quit-exam">إنهاء</button>
         </div>
       </div>
 
@@ -213,8 +214,8 @@
         </div>
 
         <div class="results-actions">
-          <button type="button" class="btn btn-primary" id="btn-retry-exam">امتحان جديد</button>
-          <button type="button" class="btn btn-secondary" id="btn-results-home">العودة للرئيسية</button>
+          <button class="btn btn-primary" id="btn-retry-exam">امتحان جديد</button>
+          <button class="btn btn-secondary" id="btn-results-home">العودة للرئيسية</button>
         </div>
       </div>
 
@@ -233,7 +234,7 @@
           <h2>مراجعة الأخطاء المحفوظة</h2>
           <p class="muted-text">الأسئلة التي أخطأت فيها أثناء التدريب أو الامتحانات لمراجعتها وإتقانها.</p>
         </div>
-        <button type="button" class="btn btn-secondary btn-sm" id="btn-clear-mistakes">مسح سجل الأخطاء</button>
+        <button class="btn btn-secondary btn-sm" id="btn-clear-mistakes">مسح سجل الأخطاء</button>
       </div>
       <div class="questions-list" id="mistakes-questions-list">
         <!-- Populated by JS -->
@@ -245,7 +246,7 @@
   <footer class="footer">
     <div class="container footer-inner">
       <p>بنك أسئلة مادة إدارة الذات • المقرر المعدل (الفصول 1-4 + أول 5 صفحات من الفصل 5)</p>
-      <p class="developer-credit" dir="ltr">Developed by Abdelrahman Saqr</p>
+      <p class="developer-credit">Developed by Abdelrahman Saqr</p>
     </div>
   </footer>
 
@@ -253,12 +254,12 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <!-- Scripts -->
-  <script src="chapters-meta.js"></script>
-  <script src="ch1.js"></script>
-  <script src="ch2.js"></script>
-  <script src="ch3.js"></script>
-  <script src="ch4.js"></script>
-  <script src="ch5.js"></script>
+  <script src="data/chapters-meta.js"></script>
+  <script src="data/ch1.js"></script>
+  <script src="data/ch2.js"></script>
+  <script src="data/ch3.js"></script>
+  <script src="data/ch4.js"></script>
+  <script src="data/ch5.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

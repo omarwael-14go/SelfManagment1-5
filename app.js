@@ -182,7 +182,6 @@
         return `
           <div class="chapter-card" data-ch="${ch.id}">
             <div class="chapter-card-top">
-              <span class="chapter-icon">${ch.icon}</span>
               <span class="chapter-badge">${ch.shortTitle}</span>
             </div>
             <h3>${ch.title}</h3>
@@ -281,7 +280,7 @@
     pills.innerHTML = chapters
       .map(
         (ch) =>
-          `<button class="ch-pill ${ch.id === state.practiceChapter ? "active" : ""}" data-ch="${ch.id}">${ch.icon} ${ch.shortTitle}</button>`
+          `<button class="ch-pill ${ch.id === state.practiceChapter ? "active" : ""}" data-ch="${ch.id}">${ch.shortTitle}</button>`
       )
       .join("");
 
@@ -308,12 +307,24 @@
       state.practicePage = 1;
       renderPracticeView();
     });
+
+    document.getElementById("btn-reset-chapter").addEventListener("click", () => {
+      const qs = getChapterQuestions(state.practiceChapter);
+      qs.forEach((q) => {
+        delete state.practiceAnswers[q.id];
+      });
+      saveJSON(STORAGE_KEYS.PRACTICE_ANSWERS, state.practiceAnswers);
+      state.practicePage = 1;
+      renderPracticeView();
+      renderHome();
+      showToast("تمت إعادة تعيين أسئلة الفصل بنجاح");
+    });
   }
 
   function renderPracticeView() {
     const chMeta = (window.QUIZ_META?.chapters || []).find((c) => c.id === state.practiceChapter);
     if (chMeta) {
-      document.getElementById("practice-title").textContent = `${chMeta.icon} ${chMeta.title}`;
+      document.getElementById("practice-title").textContent = chMeta.title;
       document.getElementById("practice-subtitle").textContent = chMeta.scopeNote || chMeta.description;
     }
 
@@ -402,7 +413,7 @@
           <label class="exam-ch-checkbox">
             <input type="checkbox" class="exam-ch-input" value="${ch.id}" checked />
             <div class="exam-ch-box">
-              <span class="ch-name">${ch.icon} ${ch.shortTitle}</span>
+              <span class="ch-name">${ch.shortTitle}</span>
               <span class="ch-count">${count} سؤال متاح</span>
             </div>
           </label>
@@ -449,28 +460,16 @@
   }
 
   function computeEqualDistribution(selectedChIds, totalRequested) {
+    if (selectedChIds.length === 0) return {};
+    const base = Math.floor(totalRequested / selectedChIds.length);
+    let remainder = totalRequested % selectedChIds.length;
     const dist = {};
-    if (selectedChIds.length === 0) return dist;
-    const capacity = {};
-    let totalCap = 0;
     selectedChIds.forEach((chId) => {
-      dist[chId] = 0;
-      capacity[chId] = getChapterQuestions(chId).length;
-      totalCap += capacity[chId];
+      const available = getChapterQuestions(chId).length;
+      const target = base + (remainder > 0 ? 1 : 0);
+      if (remainder > 0) remainder--;
+      dist[chId] = Math.min(available, target);
     });
-    // لو فصل أسئلته أقل من نصيبه، الباقي بيتوزع على الفصول الأخرى
-    let remaining = Math.min(totalRequested, totalCap);
-    while (remaining > 0) {
-      const open = selectedChIds.filter((chId) => dist[chId] < capacity[chId]);
-      if (open.length === 0) break;
-      const share = Math.max(1, Math.floor(remaining / open.length));
-      for (const chId of open) {
-        if (remaining <= 0) break;
-        const add = Math.min(share, capacity[chId] - dist[chId], remaining);
-        dist[chId] += add;
-        remaining -= add;
-      }
-    }
     return dist;
   }
 
@@ -555,9 +554,7 @@
     const secs = Math.max(0, state.exam.timerSecondsLeft);
     const m = String(Math.floor(secs / 60)).padStart(2, "0");
     const s = String(secs % 60).padStart(2, "0");
-    const timerEl = document.getElementById("exam-timer-display");
-    timerEl.textContent = `⏱ ${m}:${s}`;
-    timerEl.classList.toggle("urgent", state.exam.timerEnabled && secs <= 60);
+    document.getElementById("exam-timer-display").textContent = `⏱ ${m}:${s}`;
   }
 
   function renderActiveExam() {
@@ -587,7 +584,6 @@
   }
 
   function finishExam() {
-    if (state.exam.submitted || state.exam.questions.length === 0) return;
     clearInterval(state.exam.timerInterval);
     state.exam.submitted = true;
 
@@ -610,12 +606,6 @@
     const total = state.exam.questions.length;
     const pct = total ? Math.round((correctCount / total) * 100) : 0;
 
-    const circle = document.getElementById("results-score-circle");
-    circle.style.setProperty("--score-pct", pct);
-    circle.style.setProperty(
-      "--score-color",
-      pct >= 85 ? "var(--success)" : pct >= 65 ? "var(--warning)" : "var(--danger)"
-    );
     document.getElementById("results-percent").textContent = `${pct}%`;
     document.getElementById("results-fraction").textContent = `${correctCount} / ${total}`;
     document.getElementById("results-message").textContent =
