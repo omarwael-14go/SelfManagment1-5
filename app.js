@@ -174,12 +174,16 @@
       <div class="stat-pill"><strong>${answeredCount}</strong> سؤال تم حله</div>
     `;
 
+    const filteredAll = getFilteredCombinedQuestions();
+    const solvedFilteredAll = filteredAll.filter((q) => state.practiceAnswers[q.id] !== undefined).length;
+
     const grid = document.getElementById("home-chapters-grid");
-    grid.innerHTML = chapters
-      .map((ch) => {
-        const qs = getChapterQuestions(ch.id);
-        const solved = qs.filter((q) => state.practiceAnswers[q.id] !== undefined).length;
-        return `
+    grid.innerHTML =
+      chapters
+        .map((ch) => {
+          const qs = getChapterQuestions(ch.id);
+          const solved = qs.filter((q) => state.practiceAnswers[q.id] !== undefined).length;
+          return `
           <div class="chapter-card" data-ch="${ch.id}">
             <div class="chapter-card-top">
               <span class="chapter-badge">${ch.shortTitle}</span>
@@ -193,12 +197,26 @@
             <button class="btn btn-primary btn-sm open-ch-btn" data-ch="${ch.id}">تدرب على الفصل</button>
           </div>
         `;
-      })
-      .join("");
+        })
+        .join("") +
+      `
+        <div class="chapter-card" data-ch="all">
+          <div class="chapter-card-top">
+            <span class="chapter-badge">كل الفصول (مفلترة)</span>
+          </div>
+          <h3>تجميع كل الفصول (الأسئلة المفلترة)</h3>
+          <p>أسئلة الفصول الخمسة ذات الإجابات المتقاربة في الحجم + أسئلة العلماء والشخصيات.</p>
+          <div class="chapter-meta-row">
+            <span>${filteredAll.length} سؤال</span>
+            <span>تم حل ${solvedFilteredAll}</span>
+          </div>
+          <button class="btn btn-primary btn-sm open-ch-btn" data-ch="all">ابدأ التدريب المفلتر</button>
+        </div>
+      `;
 
     grid.querySelectorAll(".open-ch-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        state.practiceChapter = Number(btn.dataset.ch);
+        state.practiceChapter = btn.dataset.ch === "all" ? "all" : Number(btn.dataset.ch);
         state.practicePage = 1;
         switchView("practice");
       });
@@ -271,22 +289,57 @@
     return card;
   }
 
+  function isScientistOrPersonalityQuestion(q) {
+    const text = `${q.q} ${(q.options || []).join(" ")}`;
+    const keywords = [
+      "العالم", "الدكتور", "د.", "أرسطو", "سقراط", "أفلاطون", "نيوتن",
+      "أينشتاين", "آينشتاين", "أديسون", "إديسون", "بافلوف", "خالد بن الوليد",
+      "فيكتور فرانكل", "ستيفن كوفي", "نابليون هيل", "جابلونسكي", "ديمنج",
+      "تايلور", "فورد", "ويبر", "بلاك وموتون", "كيفين إكينبري", "والاس",
+      "سيمبسون", "عبد الله البريدي", "أرخميدس", "كبلر", "دي بونو", "أوزبورن",
+      "التشلر", "ألتشولر", "عمر بن الخطاب", "أبو هريرة", "عثمان بن عفان",
+      "علي بن أبي طالب", "ساكيشي", "كيشيرو", "الشخصيات", "ينسبه الكتاب إلى",
+      "من أقوال", "مقولة", "تُنسب إلى"
+    ];
+    return keywords.some((kw) => text.includes(kw));
+  }
+
+  function hasBalancedOptionLengths(q) {
+    if (q.type === "tf" || !q.options || q.options.length < 4) return true;
+    const lengths = q.options.map((o) => o.trim().length).sort((a, b) => a - b);
+    const thirdLongest = lengths[lengths.length - 2];
+    const longest = lengths[lengths.length - 1];
+    // استبعاد الأسئلة التي بها 3 إجابات قصيرة متقاربة وإجابة واحدة طويلة بشكل واضح
+    if (longest > thirdLongest * 1.8 && longest - thirdLongest > 15) {
+      return false;
+    }
+    return true;
+  }
+
+  function getFilteredCombinedQuestions() {
+    return getAllQuestions().filter(
+      (q) => isScientistOrPersonalityQuestion(q) || hasBalancedOptionLengths(q)
+    );
+  }
+
   // ========================
   // Chapter Practice View
   // ========================
   function initPracticeControls() {
     const pills = document.getElementById("practice-chapter-pills");
     const chapters = window.QUIZ_META?.chapters || [];
-    pills.innerHTML = chapters
-      .map(
-        (ch) =>
-          `<button class="ch-pill ${ch.id === state.practiceChapter ? "active" : ""}" data-ch="${ch.id}">${ch.shortTitle}</button>`
-      )
-      .join("");
+    pills.innerHTML =
+      chapters
+        .map(
+          (ch) =>
+            `<button class="ch-pill ${ch.id === state.practiceChapter ? "active" : ""}" data-ch="${ch.id}">${ch.shortTitle}</button>`
+        )
+        .join("") +
+      `<button class="ch-pill ${state.practiceChapter === "all" ? "active" : ""}" data-ch="all">كل الفصول (مفلترة)</button>`;
 
     pills.querySelectorAll(".ch-pill").forEach((btn) => {
       btn.addEventListener("click", () => {
-        state.practiceChapter = Number(btn.dataset.ch);
+        state.practiceChapter = btn.dataset.ch === "all" ? "all" : Number(btn.dataset.ch);
         state.practicePage = 1;
         renderPracticeView();
       });
@@ -309,7 +362,7 @@
     });
 
     document.getElementById("btn-reset-chapter").addEventListener("click", () => {
-      const qs = getChapterQuestions(state.practiceChapter);
+      const qs = state.practiceChapter === "all" ? getFilteredCombinedQuestions() : getChapterQuestions(state.practiceChapter);
       qs.forEach((q) => {
         delete state.practiceAnswers[q.id];
       });
@@ -317,22 +370,32 @@
       state.practicePage = 1;
       renderPracticeView();
       renderHome();
-      showToast("تمت إعادة تعيين أسئلة الفصل بنجاح");
+      showToast("تمت إعادة تعيين الأسئلة بنجاح");
     });
   }
 
   function renderPracticeView() {
-    const chMeta = (window.QUIZ_META?.chapters || []).find((c) => c.id === state.practiceChapter);
-    if (chMeta) {
-      document.getElementById("practice-title").textContent = chMeta.title;
-      document.getElementById("practice-subtitle").textContent = chMeta.scopeNote || chMeta.description;
+    if (state.practiceChapter === "all") {
+      document.getElementById("practice-title").textContent = "كل الفصول (الأسئلة المفلترة)";
+      document.getElementById("practice-subtitle").textContent =
+        "تجميع لكل الفصول يشمل الأسئلة ذات الإجابات المتقاربة في الطول + أسئلة العلماء والشخصيات (مع استبعاد الأسئلة ذات الإجابة الواحدة الطويلة).";
+    } else {
+      const chMeta = (window.QUIZ_META?.chapters || []).find((c) => c.id === state.practiceChapter);
+      if (chMeta) {
+        document.getElementById("practice-title").textContent = chMeta.title;
+        document.getElementById("practice-subtitle").textContent = chMeta.scopeNote || chMeta.description;
+      }
     }
 
     document.querySelectorAll("#practice-chapter-pills .ch-pill").forEach((btn) => {
-      btn.classList.toggle("active", Number(btn.dataset.ch) === state.practiceChapter);
+      const val = btn.dataset.ch === "all" ? "all" : Number(btn.dataset.ch);
+      btn.classList.toggle("active", val === state.practiceChapter);
     });
 
-    let questions = getChapterQuestions(state.practiceChapter);
+    let questions =
+      state.practiceChapter === "all"
+        ? getFilteredCombinedQuestions()
+        : getChapterQuestions(state.practiceChapter);
     if (state.practiceType !== "all") {
       questions = questions.filter((q) => q.type === state.practiceType);
     }
@@ -554,7 +617,9 @@
     const secs = Math.max(0, state.exam.timerSecondsLeft);
     const m = String(Math.floor(secs / 60)).padStart(2, "0");
     const s = String(secs % 60).padStart(2, "0");
-    document.getElementById("exam-timer-display").textContent = `⏱ ${m}:${s}`;
+    const timerEl = document.getElementById("exam-timer-display");
+    timerEl.textContent = `⏱ ${m}:${s}`;
+    timerEl.classList.toggle("urgent", secs > 0 && secs <= 60);
   }
 
   function renderActiveExam() {
@@ -606,6 +671,12 @@
     const total = state.exam.questions.length;
     const pct = total ? Math.round((correctCount / total) * 100) : 0;
 
+    const scoreCircle = document.getElementById("results-score-circle");
+    scoreCircle.style.setProperty("--score-pct", pct);
+    scoreCircle.style.setProperty(
+      "--score-color",
+      pct >= 65 ? "var(--success)" : pct >= 50 ? "var(--warning)" : "var(--danger)"
+    );
     document.getElementById("results-percent").textContent = `${pct}%`;
     document.getElementById("results-fraction").textContent = `${correctCount} / ${total}`;
     document.getElementById("results-message").textContent =
